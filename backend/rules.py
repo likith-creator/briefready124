@@ -139,6 +139,10 @@ FEATURES: List[Tuple[str, str, str]] = [
     (r"(?:csv|pdf|excel) export|export", "Export", "what data is exported"),
     (r"(?:custom )?filters?", "Filters", "what users filter by"),
     (r"search", "Search", ""),
+    (r"pay(?:ing)? online|(?<=and )pay|(?<=n )pay", "Payments", "which payment provider and methods"),
+    (r"(?<!in )order(?:ing)?(?= [\w ]{0,20}(?:online|and pay|n pay|cakes|food))|online order(?:s|ing)?", "Ordering", "how orders are confirmed and fulfilled"),
+    (r"schedul(?:e|ing) (?:visits?|appointments?|meetings?|classes)", "Scheduling", "how bookings are confirmed"),
+    (r"(?:delivery|order) tracking", "Tracking", ""),
     (r"cms|content management", "CMS", ""),
     (r"live chat|chat ?bot", "Chat", ""),
     (r"notifications?", "Notifications", "which events send one"),
@@ -250,7 +254,7 @@ def run_rules_extraction(text: str) -> List[BriefPoint]:
                     "A relative date. Ask for the calendar date.")
 
     # Budget
-    money = r"(?:₹|\$|€|£|\brs\.?|\binr|\busd)\s?\d[\d,.]*(?:\s?(?:k|lakhs?)\b)?|\b\d[\d,.]*\s?(?:k\s)?(?:rupees|dollars|inr|usd)\b"
+    money = r"(?<=budget )(?:around |about |is |of )?\d[\d,.]*\s?(?:k|lakhs?)\b|(?:₹|\$|€|£|\brs\.?|\binr|\busd)\s?\d[\d,.]*(?:\s?(?:k|lakhs?)\b)?|\b\d[\d,.]*\s?(?:k\s)?(?:rupees|dollars|inr|usd)\b"
     hit = first(money)
     if hit:
         value = text[hit[0]:hit[1]].rstrip(".,")
@@ -268,9 +272,14 @@ def run_rules_extraction(text: str) -> List[BriefPoint]:
     if hit:
         add("definition_of_done", "Definition of done", text[hit[0]:hit[1]], hit[0], hit[1])
 
-    hit = first(r"\bfor (?:our |the )?(?:[\w-]+ ){0,2}?(?:customers|students|visitors|users|members|patients|parents|staff|employees)\b")
+    people = r"(?:customers|students|visitors|users|members|patients|parents|staff|employees|managers|clients|sales team)"
+    hit = first(rf"\b{people}\b(?:(?:,| and|;)? (?:{people}))*(?= (?:should|can|could|will|to|approve|be able)\b)")
+    if not hit:
+        hit = first(rf"\bfor (?:our |the )?(?:[\w-]+ ){{0,2}}?{people}\b")
+        if hit:
+            hit = (hit[0] + 4, hit[1])
     if hit:
-        add("users", "Target users", text[hit[0] + 4:hit[1]], hit[0], hit[1])
+        add("users", "Target users", text[hit[0]:hit[1]], hit[0], hit[1])
 
     hit = first(r"\b(?:goal|aim|purpose) is\b[^.!?\n;]*|\bto (?:book|sell|showcase|increase|collect|promote|generate|register)\b[^.!?\n;,]*")
     if hit:

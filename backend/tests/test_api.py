@@ -175,3 +175,28 @@ def test_ai_mode_keeps_open_detail_and_vague_words(monkeypatch):
 
 def test_ai_empty_answer_is_accepted():
     assert main._parse_points({"points": []}) == []
+
+
+def test_goal_that_repeats_features_is_dropped():
+    points = main._parse_points({"points": [
+        {"category": "features", "label": "Payments", "quote": "pay fees online", "status": "confirmed"},
+        {"category": "goal", "label": "Goal", "quote": "pay fees online and see a list", "status": "confirmed"},
+        {"category": "goal", "label": "Goal", "quote": "to get more members", "status": "confirmed"},
+    ]})
+    kept = main._drop_echoed_goal(points)
+    assert [p.quote for p in kept if p.category == "goal"] == ["to get more members"]
+
+
+def test_vague_words_survive_a_broad_ai_quote(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setattr(main, "_call_groq", lambda *a: main._parse_points({"points": [
+        {"category": "deliverable", "label": "Deliverable", "quote": "modern website quickly", "status": "confirmed"}]}))
+    categories = {p["category"] for p in analyze("Build a modern website quickly.", "auto")["points"]}
+    assert {"deliverable", "design_reference", "deadline"} <= categories
+
+
+def test_responsibilities_kept_if_ai_omits_them(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setattr(main, "_call_groq", lambda *a: [])
+    data = analyze("We have a domain already, you handle hosting and deployment.", "auto")
+    assert any(p["category"] == "responsibilities" and p["proof_verified"] for p in data["points"])

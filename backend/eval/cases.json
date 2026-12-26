@@ -1,0 +1,346 @@
+[
+ {
+  "id": 1,
+  "split": "main",
+  "language": "english",
+  "text": "Build a modern website quickly.",
+  "want": [
+   "deliverable",
+   "design_reference",
+   "deadline"
+  ],
+  "avoid": [
+   "budget",
+   "pages"
+  ]
+ },
+ {
+  "id": 2,
+  "split": "main",
+  "language": "english",
+  "text": "We need an online store with checkout and UPI payments. Budget is ₹50,000.",
+  "want": [
+   "deliverable",
+   "features",
+   "budget"
+  ],
+  "avoid": [
+   "deadline"
+  ]
+ },
+ {
+  "id": 3,
+  "split": "main",
+  "language": "english",
+  "text": "Can you make a landing page for our fitness app? Need it by 15 January.",
+  "want": [
+   "deliverable",
+   "deadline"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 4,
+  "split": "main",
+  "language": "english",
+  "text": "I want a portfolio site with 4 pages: Home, About, Gallery and Contact.",
+  "want": [
+   "deliverable",
+   "pages"
+  ],
+  "avoid": [
+   "deadline",
+   "budget"
+  ]
+ },
+ {
+  "id": 5,
+  "split": "main",
+  "language": "english",
+  "text": "Hello, hope you're doing well!",
+  "want": [],
+  "avoid": [
+   "deliverable",
+   "features",
+   "deadline",
+   "budget",
+   "pages"
+  ]
+ },
+ {
+  "id": 6,
+  "split": "main",
+  "language": "english",
+  "text": "Need a mobile app where parents can book appointments and get notifications.",
+  "want": [
+   "deliverable",
+   "features",
+   "users"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 7,
+  "split": "main",
+  "language": "english",
+  "text": "Our clinic wants patients to be able to schedule visits online.",
+  "want": [
+   "features",
+   "users"
+  ],
+  "avoid": [
+   "budget",
+   "deadline"
+  ]
+ },
+ {
+  "id": 8,
+  "split": "main",
+  "language": "english",
+  "text": "Redo our restaurant website. We'll send the photos and menu text. Two rounds of revisions.",
+  "want": [
+   "deliverable",
+   "content",
+   "definition_of_done"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 9,
+  "split": "main",
+  "language": "english",
+  "text": "No blog needed, just a simple website with a contact form.",
+  "want": [
+   "deliverable",
+   "features"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 10,
+  "split": "main",
+  "language": "english",
+  "text": "Looking for someone to build a dashboard for our sales team, CSV export would be nice. Maybe search later.",
+  "want": [
+   "features",
+   "users"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 11,
+  "split": "main",
+  "language": "english",
+  "text": "Make it like the last one.",
+  "want": [
+   "design_reference"
+  ],
+  "avoid": [
+   "features",
+   "budget"
+  ]
+ },
+ {
+  "id": 12,
+  "split": "main",
+  "language": "english",
+  "text": "Website for my bakery. Customers should be able to order cakes and pay online. Budget around 30k.",
+  "want": [
+   "deliverable",
+   "features",
+   "users",
+   "budget"
+  ],
+  "avoid": [
+   "pages"
+  ]
+ },
+ {
+  "id": 13,
+  "split": "main",
+  "language": "english",
+  "text": "We have a domain already, you handle hosting and deployment. Launch in 3 weeks.",
+  "want": [
+   "responsibilities",
+   "deadline"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 14,
+  "split": "main",
+  "language": "english",
+  "text": "The goal is to collect donations for our NGO. Something clean and professional.",
+  "want": [
+   "goal",
+   "design_reference"
+  ],
+  "avoid": [
+   "deadline"
+  ]
+ },
+ {
+  "id": 15,
+  "split": "main",
+  "language": "english",
+  "text": "need app asap!! cheap pls",
+  "want": [
+   "deliverable",
+   "deadline",
+   "budget"
+  ],
+  "avoid": [
+   "pages"
+  ]
+ },
+ {
+  "id": 16,
+  "split": "main",
+  "language": "english",
+  "text": "Design reference: like stripe.com. 6 screens. Done when the client signs off.",
+  "want": [
+   "design_reference",
+   "pages",
+   "definition_of_done"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 17,
+  "split": "main",
+  "language": "hinglish",
+  "text": "bhai ek gym ke liye website chahiye, members online fees bhar sake. next month tak. budget around 25k",
+  "want": [
+   "deliverable",
+   "features",
+   "deadline",
+   "budget"
+  ],
+  "avoid": []
+ },
+ {
+  "id": 18,
+  "split": "main",
+  "language": "hinglish",
+  "text": "Mujhe ek dukaan ki website banwani hai jisme WhatsApp se order aa sake, 10 din me chahiye.",
+  "want": [
+   "deliverable",
+   "features",
+   "deadline"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 19,
+  "split": "main",
+  "language": "english",
+  "text": "Need an app for my bakery. ppl shud order cakes n pay. not sure about delivery tracking",
+  "want": [
+   "deliverable",
+   "features"
+  ],
+  "avoid": [
+   "budget",
+   "deadline"
+  ]
+ },
+ {
+  "id": 20,
+  "split": "main",
+  "language": "english",
+  "text": "Internal portal for staff to apply for leave; managers approve. Needs login.",
+  "want": [
+   "deliverable",
+   "features",
+   "users"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 21,
+  "split": "holdout",
+  "language": "english",
+  "text": "Could you put together a site for our wedding photography studio before March 3rd?",
+  "want": [
+   "deliverable",
+   "deadline"
+  ],
+  "avoid": [
+   "budget"
+  ]
+ },
+ {
+  "id": 22,
+  "split": "holdout",
+  "language": "english",
+  "text": "We sell handmade soap and want people to buy it from our site. Spend limit 40,000 rupees.",
+  "want": [
+   "deliverable",
+   "features",
+   "budget"
+  ],
+  "avoid": [
+   "deadline"
+  ]
+ },
+ {
+  "id": 23,
+  "split": "holdout",
+  "language": "english",
+  "text": "Students should register for events and download certificates.",
+  "want": [
+   "features",
+   "users"
+  ],
+  "avoid": [
+   "budget",
+   "deadline"
+  ]
+ },
+ {
+  "id": 24,
+  "split": "holdout",
+  "language": "english",
+  "text": "Good morning, are you free to talk this week?",
+  "want": [],
+  "avoid": [
+   "deliverable",
+   "features",
+   "budget",
+   "pages"
+  ]
+ },
+ {
+  "id": 25,
+  "split": "holdout",
+  "language": "english",
+  "text": "Three page brochure website, we'll provide the logo. No payments.",
+  "want": [
+   "deliverable",
+   "pages",
+   "content"
+  ],
+  "avoid": [
+   "budget",
+   "deadline"
+  ]
+ }
+]

@@ -126,6 +126,9 @@ Return only JSON: {"points": [{"category", "label", "value", "quote", "status", 
 - label: use these exact names where they fit: Deliverable, Goal, Target users, Page count, Page names,
   Deadline, Budget, Content owner, Responsibilities, Definition of done, Design reference.
   For features use a short name such as Login, Payments, Admin dashboard or Blog.
+- Anything people should be able to do with the product (book, buy, register, download) is its own
+  features point. Whoever will use it is a separate users point. Include both even if one sentence holds them.
+- If the message refers to a website, site or app at all, include a Deliverable point.
 - One point per requirement. quote: the shortest exact substring that supports it.
 - status: "confirmed" if stated clearly, "unclear" if vague, tentative or ambiguous.
 - open_detail: a short phrase naming what is still unknown about this point, or null.
@@ -155,12 +158,30 @@ def _call_groq(text: str, model: str) -> List[BriefPoint]:
     return _parse_points(payload)
 
 
+def _drop_echoed_goal(points: List[BriefPoint]) -> List[BriefPoint]:
+    """A "goal" that only repeats requested features says nothing about why."""
+    features = [p.quote.lower() for p in points if p.category == "features" and p.quote]
+    return [
+        p for p in points
+        if not (p.category == "goal" and any(f in (p.quote or "").lower() for f in features))
+    ]
+
+
 def _with_vague_words(text: str, points: List[BriefPoint]) -> List[BriefPoint]:
     """Vague words are flagged by code, even if the model overlooked them."""
-    covered = " ".join((p.quote or "") for p in points).lower()
+    def covered(vague: BriefPoint) -> bool:
+        # Quoting "modern website" as the deliverable does not raise the style question.
+        return any(
+            p.category == vague.category and vague.quote.lower() in (p.quote or "").lower()
+            for p in points
+        )
+
+    # Also keep who-handles-what if the model left it out.
+    has_responsibilities = any(p.category == "responsibilities" for p in points)
     missed = [
         p for p in run_rules_extraction(text)
-        if p.label.startswith("Vague wording") and p.quote.lower() not in covered
+        if (p.label.startswith("Vague wording") and not covered(p))
+        or (p.category == "responsibilities" and not has_responsibilities)
     ]
     for n, p in enumerate(missed, 1):
         p.id = f"rule-{n}"
@@ -178,11 +199,11 @@ def _extract(text: str, mode: str) -> Tuple[List[BriefPoint], str, List[str]]:
             warnings.append("AI is not configured on this server, so Rules-Only mode was used.")
         else:
             try:
-                return _with_vague_words(text, _call_groq(text, "openai/gpt-oss-120b")), "groq", warnings
+                return _with_vague_words(text, _drop_echoed_goal(_call_groq(text, "openai/gpt-oss-120b"))), "groq", warnings
             except Exception:
                 log.exception("Primary AI model failed")
                 try:
-                    points = _with_vague_words(text, _call_groq(text, "openai/gpt-oss-20b"))
+                    points = _with_vague_words(text, _drop_echoed_goal(_call_groq(text, "openai/gpt-oss-20b")))
                     warnings.append("Primary AI model unavailable; used backup model.")
                     return points, "groq_backup", warnings
                 except Exception:
