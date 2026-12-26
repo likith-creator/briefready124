@@ -68,6 +68,8 @@ class LadderQuestion(BaseModel):
     question: str
     why_it_matters: str
     linked_point_id: Optional[str] = None
+    # Which field an answer to this question fills.
+    label: str = ""
 
 
 class AnalyzeRequest(BaseModel):

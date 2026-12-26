@@ -346,6 +346,14 @@ def build_decision_checklist(
     return checklist, sum(item.settled for item in checklist)
 
 
+FIELD_LABELS = {"pages": "Page count", "users": "Target users", "content": "Content owner",
+                "definition_of_done": "Definition of done", "design_reference": "Design reference"}
+
+
+def field_label(category: str) -> str:
+    return FIELD_LABELS.get(category, category.replace("_", " ").capitalize())
+
+
 def build_question_ladder(
     points: List[BriefPoint], checklist: List[DecisionCheckItem]
 ) -> List[LadderQuestion]:
@@ -355,11 +363,14 @@ def build_question_ladder(
     tier_rank = {"scope": 0, "acceptance_and_deadline": 1, "style": 2}
     covered = set()
 
+    labels = {p.id: p.label for p in points}
+
     def add(category, question, why, point_id=None):
         _c, _t, rank, tier, _q, _w = spec.get(category, spec["features"])
         found.append((tier_rank[tier], rank, len(found), dict(
             category=category, tier=tier, question=question,
-            why_it_matters=why, linked_point_id=point_id)))
+            why_it_matters=why, linked_point_id=point_id,
+            label=labels.get(point_id) or field_label(category))))
 
     for pt in points:
         default = spec.get(pt.category)

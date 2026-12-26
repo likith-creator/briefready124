@@ -1,5 +1,6 @@
 """Compare the points found in a client's reply with the points already in the brief."""
 from typing import List, Optional
+from rules import field_label
 from schemas import BriefPoint, MergeDiff
 
 # A project has one of each of these, so any wording of it is the same field.
@@ -30,7 +31,9 @@ def _find_match(existing: List[BriefPoint], inc: BriefPoint, used: set) -> Optio
     return None
 
 
-def compare(existing: List[BriefPoint], incoming: List[BriefPoint]) -> List[MergeDiff]:
+def compare(
+    existing: List[BriefPoint], incoming: List[BriefPoint], answers: bool = False
+) -> List[MergeDiff]:
     diffs: List[MergeDiff] = []
     used: set = set()
     taken = {p.id for p in existing}
@@ -51,6 +54,13 @@ def compare(existing: List[BriefPoint], incoming: List[BriefPoint]) -> List[Merg
 
         used.add(match.id)
         inc.id = match.id
+        # An answer to "which provider?" adds a detail; it does not contradict the point.
+        if answers and match.status == "confirmed" and match.open_detail and inc.status == "confirmed":
+            inc.value = f"{match.value}: {inc.value}"
+            diffs.append(MergeDiff(id=inc.id, tag="resolved", before=match, after=inc))
+            continue
+        if answers and _is_vague(match):
+            inc.label = field_label(inc.category)
         same = _norm(match.value) == _norm(inc.value)
         if _is_vague(inc) and match.status == "confirmed":
             continue  # a vague word never overrides a stated answer

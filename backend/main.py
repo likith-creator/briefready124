@@ -8,6 +8,7 @@ from typing import List, Tuple
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from answers import is_answer_sheet, parse_answers
 from merge import compare
 from proof_lock import apply_proof_lock
 from rules import (
@@ -261,6 +262,14 @@ def merge(req: MergeRequest):
     reply = req.reply.strip()
     if not reply:
         raise HTTPException(422, "Paste the client's reply first.")
+
+    if is_answer_sheet(reply):
+        answered = parse_answers(reply)
+        return MergeResponse(
+            engine_used="client_answers",
+            reply_text=reply,
+            diffs=compare(req.points, answered, answers=True),
+        )
 
     points, engine_used, warnings = _extract(reply, req.mode)
     locked, lock_warnings, _audit = apply_proof_lock(reply, points)

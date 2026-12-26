@@ -46,11 +46,18 @@ Open http://localhost:5173. No API key is needed: without `GROQ_API_KEY` the app
 | `backend/rules.py` | Rule-based extraction, 10-decision checklist, Question Ladder |
 | `backend/proof_lock.py` | Checks each quote against the text on whole words and returns highlight positions |
 | `backend/merge.py` | Tags reply points New, Resolved, Changed, Conflict or Unchanged |
+| `backend/answers.py` | Reads answers from the client answer link |
 | `backend/main.py` | API: `/api/analyze`, `/api/merge`, `/api/recompute`, `/health` |
 | `frontend/src` | React, TypeScript, Vite, Tailwind |
 
 The AI proposes points; ordinary code decides whether a quote exists. A matching quote shows the words are there,
 not that they were understood correctly, so every point stays editable.
+
+## Client answer link
+
+On the Question Ladder, **Copy client link** puts the top five questions inside the link itself (after `#`, so
+they are not sent to the web server). The client needs no account. They send their answers back as text, and
+Reply Merge ties each answer to its question. The link only works for others once the app is deployed.
 
 ## Privacy
 

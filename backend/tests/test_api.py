@@ -206,3 +206,32 @@ def test_deadline_value_drops_the_lead_in():
     (point,) = [p for p in analyze("Deadline is Friday.")["points"] if p["category"] == "deadline"]
     assert point["value"] == "Friday"
     assert point["quote"] == "Deadline is Friday"
+
+
+# Client answer link
+def sheet(questions, answers):
+    lines = ["BriefReady answers"]
+    for i, (q, a) in enumerate(zip(questions, answers), 1):
+        lines += [f"Q{i} [{q['category']} | {q['label']}] {q['question']}", f"A: {a}"]
+    return "\n".join(lines)
+
+
+def test_answers_land_on_the_right_field_with_proof():
+    data = analyze("We need a website with payments. 😀")
+    by_label = {q["label"]: q for q in data["questions"]}
+    qs = [by_label["Payments"], by_label["Budget"], by_label["Deadline"]]
+    reply = sheet(qs, ["UPI and cards", "40k", "not sure yet"])
+    diffs = {d["after"]["label"]: d for d in merge(data["points"], reply)}
+    assert diffs["Payments"]["tag"] == "resolved"
+    assert diffs["Payments"]["after"]["value"] == "payments: UPI and cards"
+    assert diffs["Budget"]["after"]["status"] == "confirmed"
+    assert diffs["Deadline"]["after"]["status"] == "unclear"
+    for d in diffs.values():
+        assert js_slice(reply, d["after"]["spans"][0]) == d["after"]["quote"]
+
+
+def test_question_wording_is_never_treated_as_the_clients_words():
+    data = analyze("We need a website.")
+    q = next(q for q in data["questions"] if q["label"] == "Goal")
+    (diff,) = merge(data["points"], sheet([q], ["sell cakes"]))
+    assert diff["after"]["quote"] == "sell cakes"
