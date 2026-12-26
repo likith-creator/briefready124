@@ -242,7 +242,8 @@ def run_rules_extraction(text: str) -> List[BriefPoint]:
         rf"|\b(?:in|within)\s+(?:\d{{1,3}}|{NUMBER_WORDS})\s+(?:days?|weeks?|months?)\b"
     )
     if hit:
-        add("deadline", "Deadline", text[hit[0]:hit[1]], hit[0], hit[1])
+        value = re.sub(r"^deadline(?: is)?:?\s*", "", text[hit[0]:hit[1]], flags=re.I)
+        add("deadline", "Deadline", value, hit[0], hit[1])
     else:
         hit = first(r"\bbefore (?:the |our )(?:[\w-]+ ){0,3}?(?:conference|launch|event|festival|sale|meeting|expo|season)\b")
         if hit:

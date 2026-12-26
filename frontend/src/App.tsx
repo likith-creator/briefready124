@@ -213,6 +213,9 @@ export default function App() {
       setDiffs([]);
       setRunId((n) => n + 1);
       setShowMaskedPreview(true);
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }), 100);
+      }
       setActivePointId(data.points.find((p) => p.spans.length > 0)?.id ?? null);
       // The stress test is about the log; otherwise keep it out of the way.
       setShowAuditLog(data.engine_used === "simulated_hallucination");
@@ -410,7 +413,7 @@ export default function App() {
                     <Logo />
                   </button>
                 </div>
-                <nav aria-label="Features" className="flex gap-1">
+                <nav aria-label="Features" className="hidden gap-1 sm:flex">
                   {(Object.keys(PAGES) as Page[]).map((id) => (
                     <button
                       key={id}
@@ -493,35 +496,6 @@ export default function App() {
                     </button>
                   </div>
 
-                  {/* Demo presets */}
-                  <p className="mb-2 text-xs text-gray-400">Or try a sample (replaces your message):</p>
-                  <div className="mb-3 flex flex-wrap gap-2">
-                    {DEMO_PRESETS.map((preset) => {
-                      const tone =
-                        preset.mode === "simulate_hallucination"
-                          ? "border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FCA5A5]"
-                          : preset.id === "scope-creep"
-                          ? "border-[#F59E0B]/60 bg-[#F59E0B]/15 text-[#FBBF24]"
-                          : "border-white/20 bg-white/5 text-gray-200";
-                      const selected = input === preset.text;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => applyPreset(preset)}
-                          disabled={loading}
-                          title={preset.description}
-                          aria-pressed={selected}
-                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:brightness-125 ${tone} ${selected ? "shadow-[0_0_14px_rgba(16,185,129,.45)]" : ""}`}
-                        >
-                          {preset.mode === "simulate_hallucination" ? "⚡ " : ""}
-                          {preset.label}
-                          {selected && <Check className="h-3.5 w-3.5 rounded-full bg-[#10B981] p-0.5 text-[#06090F]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
                   <div className="rounded-2xl bg-gradient-to-br from-[#10B981]/70 via-[#10B981]/15 to-[#10B981]/60 p-px shadow-[0_0_28px_rgba(16,185,129,.25)]">
                     {showMaskedPreview ? (
                       <div className="max-h-[360px] min-h-[220px] overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-[#0C1519] p-4 text-[15px] leading-8 text-gray-100">
@@ -548,10 +522,39 @@ export default function App() {
                         maxLength={4000}
                         rows={8}
                         aria-label="Client message"
-                        placeholder="Type or paste any client message here, or try a sample above."
+                        placeholder="Type or paste any client message here, or try a sample below."
                         className="block min-h-[220px] w-full resize-none rounded-2xl bg-[#0C1519] p-4 text-[15px] leading-8 text-gray-100 placeholder-gray-500 outline-none"
                       />
                     )}
+                  </div>
+
+                  {/* Demo presets */}
+                  <p className="mb-2 mt-3 text-xs text-gray-400">Or try a sample (replaces your message):</p>
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {DEMO_PRESETS.map((preset) => {
+                      const tone =
+                        preset.mode === "simulate_hallucination"
+                          ? "border-[#EF4444]/60 bg-[#EF4444]/15 text-[#FCA5A5]"
+                          : preset.id === "scope-creep"
+                          ? "border-[#F59E0B]/60 bg-[#F59E0B]/15 text-[#FBBF24]"
+                          : "border-white/20 bg-white/5 text-gray-200";
+                      const selected = input === preset.text;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => applyPreset(preset)}
+                          disabled={loading}
+                          title={preset.description}
+                          aria-pressed={selected}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition hover:brightness-125 ${tone} ${selected ? "shadow-[0_0_14px_rgba(16,185,129,.45)]" : ""}`}
+                        >
+                          {preset.mode === "simulate_hallucination" ? "⚡ " : ""}
+                          {preset.label}
+                          {selected && <Check className="h-3.5 w-3.5 rounded-full bg-[#10B981] p-0.5 text-[#06090F]" />}
+                        </button>
+                      );
+                    })}
                   </div>
 
                   {activePoint && (
@@ -632,7 +635,7 @@ export default function App() {
               </section>
 
               {/* RIGHT PANEL: Tabs for Draft Brief / Question Ladder & Reply Merge */}
-              <section className="space-y-6 lg:col-span-7">
+              <section id="results" className="scroll-mt-28 space-y-6 lg:col-span-7">
                   {!view_ ? (
                     <motion.div
                       key="empty"
@@ -792,7 +795,7 @@ export default function App() {
                                 </h2>
                                 <p className="text-[11px] text-gray-400">
                                   Click any card to highlight its source phrase
-                                  on the left.
+                                  in the client message.
                                 </p>
                               </div>
                               <div className="flex items-center gap-2">

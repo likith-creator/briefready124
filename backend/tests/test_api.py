@@ -200,3 +200,9 @@ def test_responsibilities_kept_if_ai_omits_them(monkeypatch):
     monkeypatch.setattr(main, "_call_groq", lambda *a: [])
     data = analyze("We have a domain already, you handle hosting and deployment.", "auto")
     assert any(p["category"] == "responsibilities" and p["proof_verified"] for p in data["points"])
+
+
+def test_deadline_value_drops_the_lead_in():
+    (point,) = [p for p in analyze("Deadline is Friday.")["points"] if p["category"] == "deadline"]
+    assert point["value"] == "Friday"
+    assert point["quote"] == "Deadline is Friday"

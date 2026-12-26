@@ -53,6 +53,8 @@ with sync_playwright() as p:
     print("reply highlight", pg.locator("mark[data-active]").all_inner_texts())
     # conflict
     nav("Reply Merge")
+    pg.get_by_placeholder("Paste the client's follow-up").fill("Mail me at a@b.com")
+    assert "a@b.com" not in pg.evaluate("JSON.stringify(sessionStorage)")
     pg.get_by_placeholder("Paste the client's follow-up").fill("Keep it to one page.")
     pg.get_by_role("button", name="Compare Reply").click()
     expect(pg.get_by_text("CONFLICT", exact=True).first).to_be_visible()

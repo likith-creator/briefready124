@@ -1,7 +1,7 @@
 # Testing
 
 ## Automated
-30 back-end tests (`cd backend && pytest -q tests`) and a browser test of the main journeys (`e2e/browser_test.py`).
+31 back-end tests (`cd backend && pytest -q tests`) and a browser test of the main journeys (`e2e/browser_test.py`).
 
 ## Test requests
 25 written client messages in `backend/eval/cases.json`, each listing what must and must not be found.

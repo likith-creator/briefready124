@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   GitMerge,
@@ -15,7 +15,7 @@ import type {
   MergeDiffItem,
   MergeTag,
 } from "../types";
-import { useSessionState } from "../utils/session";
+import { maskSensitiveText } from "../utils/mask";
 
 const TAG_STYLES: Record<MergeTag, { label: string; className: string }> = {
   new: {
@@ -48,7 +48,21 @@ interface ReplyMergePanelProps {
 }
 
 export function ReplyMergePanel({ diffs, changeLog, onCompare, onDecision }: ReplyMergePanelProps) {
-  const [replyText, setReplyText] = useSessionState("replyDraft", "");
+  const [replyText, setReplyText] = useState(() => {
+    try {
+      return sessionStorage.getItem("briefready:reply") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  // Only the masked form is ever stored.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("briefready:reply", maskSensitiveText(replyText).maskedText);
+    } catch {
+      // Storage can be blocked; the app still works without it.
+    }
+  }, [replyText]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
