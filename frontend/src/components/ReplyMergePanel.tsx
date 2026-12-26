@@ -103,7 +103,7 @@ export function ReplyMergePanel({ diffs, changeLog, onCompare, onDecision }: Rep
           onChange={(e) => setReplyText(e.target.value)}
           rows={3}
           maxLength={4000}
-          placeholder="Paste the client's follow-up reply here..."
+          placeholder="Paste the client's follow-up reply, or the answers from your client link..."
           className="w-full resize-none rounded-xl border border-white/10 bg-[#0B0F17] p-3.5 text-sm leading-relaxed text-gray-100 placeholder-gray-500 outline-none transition focus:border-[#10B981]/50"
         />
 

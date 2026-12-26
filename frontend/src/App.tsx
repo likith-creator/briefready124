@@ -36,6 +36,7 @@ import { postJson } from "./utils/api";
 import { copyText } from "./utils/clipboard";
 import { useSessionState } from "./utils/session";
 import { ProofText } from "./components/ProofText";
+import { SendToClient } from "./components/SendToClient";
 import { NextStep, StepBar } from "./components/Steps";
 import { ReplyMergePanel } from "./components/ReplyMergePanel";
 import { LandingPage } from "./components/LandingPage";
@@ -1027,6 +1028,7 @@ export default function App() {
                   action="Next: merge the reply"
                   onClick={() => go("reply-merge")}
                 />
+                <SendToClient questions={view_.questions} />
                           {/* Question Ladder */}
                           <div className="rounded-2xl border border-white/10 bg-[#111722]/90 p-5">
                             <div className="mb-4 flex items-center justify-between gap-2">

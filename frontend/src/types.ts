@@ -39,6 +39,7 @@ export interface LadderQuestion {
   question: string;
   why_it_matters: string;
   linked_point_id?: string | null;
+  label: string;
 }
 
 export interface AnalyzeResponse {
