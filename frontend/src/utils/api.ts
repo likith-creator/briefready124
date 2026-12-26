@@ -17,3 +17,8 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   if (!res.ok) throw new Error("Something went wrong on our side. Your text is still here, so please try again.");
   return res.json() as Promise<T>;
 }
+
+/** Wake a sleeping free-tier server as soon as the page opens. */
+export function wakeServer(): void {
+  fetch(`${BASE}/health`).catch(() => {});
+}

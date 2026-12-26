@@ -146,6 +146,13 @@ export default function App() {
   const [showExportModal, setShowExportModal] = useState(false);
   const requestId = useRef(0);
 
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   const maskInfo = useMemo(() => maskSensitiveText(input), [input]);
 
   // A contradiction stays Unclear, and unchanged, until the user picks a side.
@@ -619,6 +626,12 @@ export default function App() {
                       {loading ? "Analyzing..." : "Analyze Brief →"}
                     </button>
                   </div>
+
+                  {slow && loading && (
+                    <p role="status" className="mt-3 text-xs text-[#F59E0B]">
+                      The server is waking up. This can take about a minute the first time, so please keep this page open.
+                    </p>
+                  )}
 
                   {stale && !loading && (
                     <p className="mt-3 text-xs text-[#F59E0B]">
