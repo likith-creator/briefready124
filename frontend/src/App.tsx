@@ -36,6 +36,7 @@ import { postJson } from "./utils/api";
 import { copyText } from "./utils/clipboard";
 import { useSessionState } from "./utils/session";
 import { ProofText } from "./components/ProofText";
+import { NextStep, StepBar } from "./components/Steps";
 import { ReplyMergePanel } from "./components/ReplyMergePanel";
 import { LandingPage } from "./components/LandingPage";
 import { QuestionExporter } from "./components/QuestionExporter";
@@ -141,7 +142,7 @@ export default function App() {
   const [copiedType, setCopiedType] = useState<"brief" | "questions" | null>(
     null
   );
-  const [showAuditLog, setShowAuditLog] = useState(true);
+  const [showAuditLog, setShowAuditLog] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const requestId = useRef(0);
 
@@ -213,7 +214,8 @@ export default function App() {
       setRunId((n) => n + 1);
       setShowMaskedPreview(true);
       setActivePointId(data.points.find((p) => p.spans.length > 0)?.id ?? null);
-      if (data.engine_used === "simulated_hallucination") setShowAuditLog(true);
+      // The stress test is about the log; otherwise keep it out of the way.
+      setShowAuditLog(data.engine_used === "simulated_hallucination");
     } catch (err) {
       if (id === requestId.current) setError((err as Error).message);
     } finally {
@@ -371,6 +373,15 @@ export default function App() {
     }
   }
 
+  const merged = changeLog.length > 0;
+  const steps = [
+    { label: "Paste", done: !!view_, current: view === "proof-lock" && !view_, onClick: () => { go("proof-lock"); setShowMaskedPreview(false); } },
+    { label: "Review", done: !!view_, current: view === "proof-lock" && !!view_, onClick: view_ ? () => go("proof-lock") : undefined },
+    { label: "Ask", done: merged, current: view === "question-ladder", onClick: view_ ? () => go("question-ladder") : undefined },
+    { label: "Merge reply", done: merged, current: view === "reply-merge", onClick: view_ ? () => go("reply-merge") : undefined },
+    { label: "Export", done: false, current: showExportModal, onClick: view_ ? () => setShowExportModal(true) : undefined },
+  ];
+
   const readinessPct = view_
     ? Math.round((settledCount / view_.total_decisions) * 100)
     : 0;
@@ -449,6 +460,7 @@ export default function App() {
                   ? "Ask the questions that prevent the most rework first."
                   : "Fold the client’s reply into your brief."}
               </p>
+              <StepBar steps={steps} />
             </div>
 
             {/* Two-Panel Workspace */}
@@ -649,6 +661,12 @@ export default function App() {
                       }}
                       className="space-y-6"
                     >
+                          <NextStep
+                            hint="Check each point below. Click one to see the client’s words, or use the pencil to correct it."
+                            action={`Next: ask ${view_.questions.length} question${view_.questions.length === 1 ? "" : "s"}`}
+                            onClick={() => go("question-ladder")}
+                          />
+
                           {view_.warnings.length > 0 && (
                             <ul role="status" className="space-y-1 rounded-2xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-4 py-3 text-xs text-[#FDE68A]">
                               {view_.warnings.map((w, i) => (
@@ -987,7 +1005,12 @@ export default function App() {
             )}
 
             {view === "question-ladder" && view_ && (
-              <main className="mx-auto max-w-4xl px-6 py-8">
+              <main className="mx-auto max-w-4xl space-y-4 px-6 py-8">
+                <NextStep
+                  hint="Copy these questions and send them to your client. When they answer, paste the reply."
+                  action="Next: merge the reply"
+                  onClick={() => go("reply-merge")}
+                />
                           {/* Question Ladder */}
                           <div className="rounded-2xl border border-white/10 bg-[#111722]/90 p-5">
                             <div className="mb-4 flex items-center justify-between gap-2">
@@ -1051,6 +1074,15 @@ export default function App() {
         {/* Stays mounted so an unfinished reply survives moving between pages */}
         {view_ && (
           <main className={view === "reply-merge" ? "mx-auto max-w-4xl px-6 pb-12 pt-6 text-gray-100" : "hidden"}>
+            {(merged || diffs.length > 0) && !diffs.some((d) => d.decision === "pending") && (
+              <div className="mb-5">
+                <NextStep
+                  hint="Your brief is up to date."
+                  action="Next: export the brief"
+                  onClick={() => setShowExportModal(true)}
+                />
+              </div>
+            )}
             <ReplyMergePanel
               key={runId}
               diffs={diffs}
