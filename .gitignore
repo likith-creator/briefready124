@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.env
+.venv/
+*.png
+!frontend/public/*.png
+!frontend/src/assets/*.png
