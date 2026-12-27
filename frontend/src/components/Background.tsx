@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { useCalm } from "../useCalm";
 
 const CSS = `
 .br-grid{animation:br-grid 2.4s linear infinite}
@@ -29,6 +30,19 @@ const GRID =
   "linear-gradient(rgba(94,234,212,.17) 1px, transparent 1px), linear-gradient(90deg, rgba(94,234,212,.17) 1px, transparent 1px)";
 
 export function Background() {
+  const calm = useCalm();
+  if (calm) {
+    return (
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 bg-[#080D16]"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at 10% 5%, rgba(16,185,129,.22), transparent 55%), radial-gradient(ellipse at 95% 40%, rgba(56,130,246,.16), transparent 55%), radial-gradient(ellipse at 15% 95%, rgba(168,85,247,.14), transparent 55%)",
+        }}
+      />
+    );
+  }
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden bg-[#080D16]">
       <style>{CSS}</style>

@@ -3,6 +3,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } fro
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { Logo } from "./Logo";
 import { HowItWorks } from "./HowItWorks";
+import { useCalm } from "../useCalm";
 
 interface LandingPageProps {
   onLaunchWorkspace: () => void;
@@ -46,6 +47,7 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.br-flow,.br-sweep{animation:none}}
 .br-sweep{animation:br-sweep 3.4s ease-in-out infinite}
 @keyframes br-sweep{0%{transform:translateY(-100%)}100%{transform:translateY(400%)}}
+@media (max-width:767px),(pointer:coarse){.br-emerald{animation:none;filter:none}.br-spark{animation:none;opacity:.8}}
 `;
 
 function Panel({ title, className, children }: { title: string; className: string; children: ReactNode }) {
@@ -53,6 +55,33 @@ function Panel({ title, className, children }: { title: string; className: strin
     <div className={`rounded-xl border border-white/15 bg-[#151B27] p-3 shadow-2xl ${className}`}>
       <p className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-gray-400">{title}</p>
       {children}
+    </div>
+  );
+}
+
+// The phone version of the scene: same story, stacked flat at a readable size.
+function FlatScene() {
+  return (
+    <div className="mx-auto max-w-sm space-y-3 text-left">
+      <div className="flex w-max max-w-full items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium text-[#0B0F17]">
+        <MessageCircle className="h-4 w-4 shrink-0 fill-[#22C55E] text-[#22C55E]" />
+        Build a modern website quickly
+      </div>
+      <Panel title="Draft brief" className="space-y-2">
+        {ROWS.map((row) => (
+          <div key={row.tag} className={`rounded-lg border p-2 ${row.cls}`}>
+            <p className="text-[10px] font-bold uppercase">{row.tag}</p>
+            <p className="text-sm text-gray-100">{row.text}</p>
+          </div>
+        ))}
+      </Panel>
+      <Panel title="Question ladder" className="">
+        <ol className="list-decimal space-y-2 pl-4 text-sm leading-snug text-gray-300">
+          <li>What must the site let visitors do?</li>
+          <li>Which pages do you need?</li>
+          <li>What date do you mean by &lsquo;quickly&rsquo;?</li>
+        </ol>
+      </Panel>
     </div>
   );
 }
@@ -179,6 +208,7 @@ function Scene() {
 
 export function LandingPage({ onLaunchWorkspace, onNavigate }: LandingPageProps) {
   const [showHow, setShowHow] = useState(false);
+  const calm = useCalm();
 
   // Scroll once the section has been rendered.
   useEffect(() => {
@@ -198,11 +228,11 @@ export function LandingPage({ onLaunchWorkspace, onNavigate }: LandingPageProps)
       <style>{CSS}</style>
       <header className="relative z-20 mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-6">
         <Logo />
-        <nav aria-label="Features" className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-sm text-gray-300">
+        <nav aria-label="Features" className="flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:w-auto sm:justify-end sm:gap-x-6 text-sm text-gray-300">
           {([["proof-lock", "Proof Lock"], ["question-ladder", "Question Ladder"], ["reply-merge", "Reply Merge"]] as const).map(([id, name]) => (
             <button key={id} type="button" onClick={() => onNavigate(id)} className="cursor-pointer hover:text-[#34D399]">{name}</button>
           ))}
-          <span className="text-gray-500">Team UNCODED</span>
+          <span className="hidden text-gray-500 sm:inline">Team UNCODED</span>
         </nav>
       </header>
 
@@ -211,10 +241,10 @@ export function LandingPage({ onLaunchWorkspace, onNavigate }: LandingPageProps)
           <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
           ProofLock Engine · Version 2.4
         </div>
-        <h1 className="br-silver text-5xl font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-[76px]">
+        <h1 className="br-silver text-[42px] font-extrabold leading-[1.12] tracking-tight sm:text-6xl lg:text-[76px]">
           No quote,
           <br />
-          no{" "}
+          <span className="whitespace-nowrap">no{" "}
           <span className="relative inline-block whitespace-nowrap">
             <span className="br-emerald">&lsquo;Confirmed&rsquo;</span>
             <span aria-hidden className="absolute -bottom-1 left-[8%] right-[8%] h-px bg-[#5EEAD4]/70" />
@@ -223,7 +253,7 @@ export function LandingPage({ onLaunchWorkspace, onNavigate }: LandingPageProps)
             <span aria-hidden className="br-spark absolute left-[12%] top-[8%] text-base text-white">✦</span>
             <span aria-hidden className="br-spark absolute right-[6%] top-0 text-xl text-white" style={{ animationDelay: "-1.4s" }}>✦</span>
           </span>
-          .
+          .</span>
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-gray-400">
           Stop mid-build rework before the first line of code. BriefReady extracts, masks, and proof-locks
@@ -238,12 +268,12 @@ export function LandingPage({ onLaunchWorkspace, onNavigate }: LandingPageProps)
           </button>
         </div>
         <section id="proof-prism" className="mt-8">
-          <Scene />
+          {calm ? <FlatScene /> : <Scene />}
         </section>
         {showHow && <HowItWorks onStart={onLaunchWorkspace} />}
       </main>
 
-      <div className="pointer-events-none fixed bottom-4 right-4 z-20 rounded-lg border border-white/10 bg-[#151B27] px-3 py-1.5 text-[11px] font-semibold text-white">
+      <div className="pointer-events-none relative z-20 mx-auto mb-4 w-max md:fixed md:bottom-4 md:right-4 md:mb-0 rounded-lg border border-white/10 bg-[#151B27] px-3 py-1.5 text-[11px] font-semibold text-white">
         ⚡ Made by Team UNCODED
       </div>
     </div>
